@@ -19,3 +19,7 @@ config/config.json: generate-config.sh
 	fi; \
 	./generate-config.sh "$$cmd" "$$awp"
 
+install: offline-arch-wiki
+	@echo "Copying binary to /usr/bin/offline-arch-wiki."
+	@sudo cp ./offline-arch-wiki /usr/bin/offline-arch-wiki
+	@echo "Install complete."

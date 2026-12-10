@@ -49,7 +49,7 @@ func main() {
 	cmdStdin.Close()
 	o, err := cmd.Output()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%s\n", err)
+		log.Printf("main: run command: %s\n", err)
 		return
 	}
 	output := strings.TrimSuffix(string(o), "\n")
@@ -61,7 +61,7 @@ func main() {
 	cmd = exec.Command("xdg-open", "file://"+filePath+files.Suffixes[output])
 	err = cmd.Run()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%s\n", err)
+		log.Printf("main: xdg-open: %s\n", err)
 		return
 	}
 }

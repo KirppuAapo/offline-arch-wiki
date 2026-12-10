@@ -1,17 +1,21 @@
 CMD ?=
 AWP ?=
 
-offline-arch-wiki: main.go config.yaml os/os.go parser/parser.go
+offline-arch-wiki: main.go config/config.json config/config.go os/os.go parser/parser.go io/io.go
 	go build -o offline-arch-wiki .
 
-config.yaml: generate-config.sh
+config/config.json: generate-config.sh
 	@if [ -z "$(strip $(CMD))" ]; then \
-		CMD="wofi -d"; \
-		echo "Using default \"wofi -d\", set with (make -B CMD=\"...\")."; \
+		cmd="wofi -i -d"; \
+		echo "Using default \"wofi -i -d\", set with (make -B CMD=\"...\")."; \
+	else \
+		cmd="$(CMD)"; \
 	fi; \
 	if [ -z "$(strip $(AWP))" ]; then \
-		AWP="/usr/share/doc/arch-wiki"; \
+		awp="/usr/share/doc/arch-wiki/html/en"; \
 		echo "Using default \"/usr/share/doc/arch-wiki\", set with (make -B AWP=\"...\")."; \
+	else \
+		awp="$(AWP)"; \
 	fi; \
-	./generate-config.sh "$(CMD)" "/usr/share/doc/arch-wiki"
+	./generate-config.sh "$$cmd" "$$awp"
 

@@ -19,9 +19,11 @@ fi
 
 if [ ! -d "$2" ]; then
     echo "arch-wiki docs not found, generation stopped."
+    exit 1
 fi
 
-echo "command: [$(join_by , ${args[@]})]" > ./config.yaml
-echo "arch-wiki-path: $2" >> ./config.yaml
-
+echo "{" > ./config/config.json
+echo "    \"command\": [\"$(join_by "\",\"" ${args[@]})\"]," >> ./config/config.json
+echo "    \"arch-wiki-path\": \"$2\"" >> ./config/config.json
+echo "}" >> ./config/config.json
 echo "Generation complete."

@@ -1,7 +1,7 @@
 CMD ?=
 AWP ?=
 
-offline-arch-wiki: main.go config/config.json config/config.go os/os.go parser/parser.go io/io.go
+offline-arch-wiki: main.go config/config.json config/config.go parser/parser.go io/io.go
 	go build -o offline-arch-wiki .
 
 config/config.json: generate-config.sh

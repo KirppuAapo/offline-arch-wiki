@@ -56,6 +56,8 @@ func main() {
 	
 	log.Printf("main: got output \"%s\"\n", output)
 
+	log.Println("main: file://"+filePath+files.Suffixes[output])
+	
 	cmd = exec.Command("xdg-open", "file://"+filePath+files.Suffixes[output])
 	err = cmd.Run()
 	if err != nil {

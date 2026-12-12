@@ -6,46 +6,60 @@ import (
 	"oaw/config"
 	"oaw/io"
 	"os"
-	"syscall"
 	"os/exec"
+	stdio "io"
+	"fmt"
 )
 
 func main() {
+	err := run()
+	if err != nil {
+		log.SetOutput(os.Stderr)
+		log.Printf("%s\n", err)
+		log.Printf("exiting...\n")
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	logging := flag.Bool("l", false, "Enables logging.")
 	configPath := flag.String("c", "", "Sets the path for the config.")
 
 	flag.Parse()
 
 	if !*logging {
-		f, err := syscall.Open("/dev/null", os.O_RDWR, 0)
-		if err != nil {
-			log.Printf("%s\n", err)
-			os.Exit(1)
-		}
-		defer syscall.Close(f)
-		log.SetOutput(os.NewFile(uintptr(f), "/dev/null"))
+		log.SetOutput(stdio.Discard)
 	}
 
-	c, err := config.GenerateConfig(io.FindConfig(*configPath))
+	cb, err := io.FindConfig(*configPath)
 	if err != nil {
-		log.Printf("%s\n", err)
-		log.Printf("exiting...\n")
-		return
+		log.Printf("%s", err)
+		log.Printf("find config: using embedded config\n")
+	} else {
+		if *configPath != "" {
+			log.Printf("find config: using \"%s\"", *configPath)
+		} else {
+			log.Printf(
+				"find config: using \"%s\"",
+				"/home/"+os.ExpandEnv("$USER")+"/.config/offline-arch-wiki/config.json",
+			)
+		}
+	}
+	c, err := config.GenerateConfig(cb)
+	if err != nil {
+		return err
 	}
 	log.Printf("generate config: generated succesfully {%v %v}\n", c.Command, c.AWP)
 	o, err := c.RunCommand()
 	if err != nil {
-		log.Printf("%s\n", err)
-		log.Printf("exiting...\n")
-		return
+		return err
 	}
 	log.Printf("run command: got output \"%s\"", o)
 	
 	cmd := exec.Command("xdg-open", o)
 	err = cmd.Run()
 	if err != nil {
-		log.Printf("main: xdg-open: %s\n", err)
-		log.Printf("exiting...\n")
-		return
+		return fmt.Errorf("main: xdg-open: %w", err)
 	}
+	return nil
 }

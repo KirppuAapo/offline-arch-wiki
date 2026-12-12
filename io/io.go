@@ -3,10 +3,10 @@ package io
 import (
 	"path/filepath"
 	"io/fs"
-	"log"
 	_ "embed"
 	"strings"
 	"os"
+	"fmt"
 )
 
 //go:embed config.json
@@ -15,24 +15,16 @@ var Config []byte
 // This function tries to find a config file
 // and returns its bytes. If not found it
 // will return the embedded config.
-func FindConfig(p string) []byte {
-	if p != "" {
-		f, err := os.ReadFile(p)
-		if err == nil {
-			log.Printf("find config: using %s", p)
-			return f
-		}
-		log.Printf("find config: %s\n", err)
-	}
+func FindConfig(p string) ([]byte, error) {
 	cPath := "/home/"+os.ExpandEnv("$USER")+"/.config/offline-arch-wiki/config.json"
+	if p != "" {
+		cPath = p
+	}	
 	f, err := os.ReadFile(cPath)
 	if err != nil {
-		log.Printf("find config: %s\n", err)
-		log.Println("find config: returning embedded config")
-		return Config
+		return Config, fmt.Errorf("find config: %w", err)
 	}
-	log.Printf("find config: returning %s", cPath)
-	return f
+	return f, nil
 }
 
 func FindHtmlFiles(p string) map[string]string {

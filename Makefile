@@ -1,25 +1,28 @@
 CMD ?=
 AWP ?=
 
+ifneq ($(strip $(CMD)$(AWP)),)
+.PHONY: io/config.json
+endif
+
+ifeq ($(strip $(CMD)),)
+CMD := wofi -i -d
+endif
+
+ifeq ($(strip $(AWP)),)
+AWP := /usr/share/doc/arch-wiki/html/en
+endif
+
 offline-arch-wiki: main.go io/config.json config/config.go io/io.go
 	go build -o offline-arch-wiki .
 
 io/config.json: generate-config.sh
-	@if [ -z "$(strip $(CMD))" ]; then \
-		cmd="wofi -i -d"; \
-		echo "Using default \"wofi -i -d\", set with (make -B CMD=\"...\")."; \
-	else \
-		cmd="$(CMD)"; \
-	fi; \
-	if [ -z "$(strip $(AWP))" ]; then \
-		awp="/usr/share/doc/arch-wiki/html/en"; \
-		echo "Using default \"/usr/share/doc/arch-wiki\", set with (make -B AWP=\"...\")."; \
-	else \
-		awp="$(AWP)"; \
-	fi; \
-	./generate-config.sh "$$cmd" "$$awp"
+	@echo "Using CMD=\"$(CMD)\", set with (make CMD=\"...\")."
+	@echo "Using AWP=\"$(AWP)\", set with (make AWP=\"...\")."
+	@./generate-config.sh "$(CMD)" "$(AWP)"
 
 install: offline-arch-wiki
 	@echo "Copying binary to /usr/bin/offline-arch-wiki."
 	@sudo cp ./offline-arch-wiki /usr/bin/offline-arch-wiki
 	@echo "Install complete."
+

@@ -33,11 +33,14 @@ type Config struct {
 // that exists.
 func GenerateConfig(b []byte) (Config, error) {
 	c := Config{}
-	json.Unmarshal(b, &c)
+	err := json.Unmarshal(b, &c)
+	if err != nil {
+		return c, fmt.Errorf("generate config: json unmarshal: %w", err)
+	}
 	if len(c.Command) == 0 {
 		return c, errors.New("generate config: no command provided")
 	}
-	_, err := exec.LookPath(c.Command[0])
+	_, err = exec.LookPath(c.Command[0])
 	if err != nil {
 		return c, fmt.Errorf("generate config: %w", err)
 	}
@@ -46,7 +49,7 @@ func GenerateConfig(b []byte) (Config, error) {
 		return c, fmt.Errorf("generate config: %w", err)
 	}
 	if !fi.IsDir() {
-		return c, errors.New("generate config: awp file is not a folder")
+		return c, errors.New("generate config: \"" + c.AWP + "\" is not a folder")
 	}
 	c.Files = io.FindHtmlFiles(c.AWP)
 	return c, nil

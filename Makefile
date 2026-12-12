@@ -1,10 +1,10 @@
 CMD ?=
 AWP ?=
 
-offline-arch-wiki: main.go config/config.json config/config.go parser/parser.go io/io.go
+offline-arch-wiki: main.go io/config.json config/config.go io/io.go
 	go build -o offline-arch-wiki .
 
-config/config.json: generate-config.sh
+io/config.json: generate-config.sh
 	@if [ -z "$(strip $(CMD))" ]; then \
 		cmd="wofi -i -d"; \
 		echo "Using default \"wofi -i -d\", set with (make -B CMD=\"...\")."; \

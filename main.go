@@ -3,14 +3,11 @@ package main
 import (
 	"flag"
 	"log"
-	"offlinearchwiki/config"
-	"offlinearchwiki/io"
-	"offlinearchwiki/parser"
+	"oaw/config"
+	"oaw/io"
 	"os"
 	"syscall"
 	"os/exec"
-	"fmt"
-	"strings"
 )
 
 func main() {
@@ -29,39 +26,26 @@ func main() {
 		log.SetOutput(os.NewFile(uintptr(f), "/dev/null"))
 	}
 
-	c := config.GenerateConfig(config.FindConfig(*configPath))
-	command := c.Command
-	filePath := c.AWP
-	_ = command
-
-	f := io.FindHtmlFiles(filePath)
-	files := parser.ParseFiles(filePath, f)
-	
-	cmd := exec.Command(command[0], command[1:]...)
-	cmdStdin, err := cmd.StdinPipe()
+	c, err := config.GenerateConfig(io.FindConfig(*configPath))
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "%s\n", err)
+		log.Printf("%s\n", err)
+		log.Printf("exiting...\n")
 		return
 	}
-	for k, _ := range files.Suffixes {
-		fmt.Fprintln(cmdStdin, k)
-	}
-	cmdStdin.Close()
-	o, err := cmd.Output()
+	log.Printf("generate config: generated succesfully {%v %v}\n", c.Command, c.AWP)
+	o, err := c.RunCommand()
 	if err != nil {
-		log.Printf("main: run command: %s\n", err)
+		log.Printf("%s\n", err)
+		log.Printf("exiting...\n")
 		return
 	}
-	output := strings.TrimSuffix(string(o), "\n")
+	log.Printf("run command: got output \"%s\"", o)
 	
-	log.Printf("main: got output \"%s\"\n", output)
-
-	log.Println("main: file://"+filePath+files.Suffixes[output])
-	
-	cmd = exec.Command("xdg-open", "file://"+filePath+files.Suffixes[output])
+	cmd := exec.Command("xdg-open", o)
 	err = cmd.Run()
 	if err != nil {
 		log.Printf("main: xdg-open: %s\n", err)
+		log.Printf("exiting...\n")
 		return
 	}
 }

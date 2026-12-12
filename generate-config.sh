@@ -22,8 +22,8 @@ if [ ! -d "$2" ]; then
     exit 1
 fi
 
-echo "{" > ./config/config.json
-echo "    \"command\": [\"$(join_by "\",\"" ${args[@]})\"]," >> ./config/config.json
-echo "    \"arch-wiki-path\": \"$2\"" >> ./config/config.json
-echo "}" >> ./config/config.json
+echo "{" > ./io/config.json
+echo "    \"command\": [\"$(join_by "\",\"" ${args[@]})\"]," >> ./io/config.json
+echo "    \"arch-wiki-path\": \"$2\"" >> ./io/config.json
+echo "}" >> ./io/config.json
 echo "Generation complete."

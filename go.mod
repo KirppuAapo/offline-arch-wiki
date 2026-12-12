@@ -1,3 +1,3 @@
-module offlinearchwiki
+module oaw
 
 go 1.27.4

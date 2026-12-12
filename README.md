@@ -23,9 +23,9 @@ xdg-open is used to open a browser that then serves you the file as a page.
 * If you're missing the local arch wiki, you can install it on arch with ``sudo pacman -Sy arch-wiki-docs``.
 * You can use these commands for example.
 ```sh
-~ git clone https://github.com/KirppuAapo/offline-arch-wiki.git
-~ cd offline-arch-wiki
-~ make install
+git clone https://github.com/KirppuAapo/offline-arch-wiki.git
+cd offline-arch-wiki
+make install
 ```
 
 ### Executing program
@@ -48,7 +48,7 @@ make install CMD="dmenu -i" AWP="/path/to/arch-wiki/html/en"
 ```
 If your program compiled and it doesn't work, you can use the -l flag to enable logging.
 ```sh
-~ offline-arch-wiki -l
+offline-arch-wiki -l
 ```
 
 ## Authors
